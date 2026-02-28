@@ -1,0 +1,21 @@
+{
+  "name": "open-eclass",
+  "version": "4.0",
+  "license": "GPL-2.0-or-later",
+  "homepage": "https://www.openeclass.org/",
+  "dependencies": {
+    "@uppy/core": "^4.2.2",
+    "@uppy/form": "^4.2.2",
+    "@uppy/dashboard": "^4.1.1",
+    "@uppy/drag-drop": "^4.0.3",
+    "@uppy/locales": "^4.2.0",
+    "@uppy/xhr-upload": "^4.2.1",
+    "h5p-standalone": "^3.8.0",
+    "mathjax": "4",
+    "recordrtc": "^5.6.2",
+    "video.js": "^8.19"
+  },
+  "scripts": {
+    "postinstall": "php ./js/build/build.php"
+  }
+}

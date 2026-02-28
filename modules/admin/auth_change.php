@@ -1,0 +1,80 @@
+<?php
+
+/*
+ *  ========================================================================
+ *  * Open eClass
+ *  * E-learning and Course Management System
+ *  * ========================================================================
+ *  * Copyright 2003-2024, Greek Universities Network - GUnet
+ *  *
+ *  * Open eClass is an open platform distributed in the hope that it will
+ *  * be useful (without any warranty), under the terms of the GNU (General
+ *  * Public License) as published by the Free Software Foundation.
+ *  * The full license can be read in "/info/license/license_gpl.txt".
+ *  *
+ *  * Contact address: GUnet Asynchronous eLearning Group
+ *  *                  e-mail: info@openeclass.org
+ *  * ========================================================================
+ *
+ */
+
+
+/* ===========================================================================
+  auth_process.php
+  @author: Kapetanakis Giannis <bilias@edu.physics.uoc.gr>
+  ==============================================================================
+  @Description: User Authentication Methods Change
+
+  The admin can: - change authentication method for users
+
+  ==============================================================================
+ */
+
+$require_admin = TRUE;
+require_once '../../include/baseTheme.php';
+require_once 'modules/auth/auth.inc.php';
+
+if (isset($_GET['auth'])) {
+    $auth = $_GET['auth'];
+    $_SESSION['auth_temp'] = $auth;
+}
+
+if (!isset($auth)) {
+    $data['auth'] = $auth = $_SESSION['auth_temp'];
+}
+
+$auth_change = isset($_REQUEST['auth_change']) ? intval($_REQUEST['auth_change']) : false;
+register_posted_variables(array('submit' => true));
+
+if ($submit && $auth && $auth_change) {
+    if (!isset($_POST['token']) || !validate_csrf_token($_POST['token'])) csrf_token_error();
+    if (Database::get()->query("UPDATE user SET password=?s WHERE password=?s AND id != 1", $auth_ids[$auth_change], $auth_ids[$auth])->affectedRows >= 1) {
+        Session::flash('message',$langAuthChangeYes);
+        Session::flash('alert-class', 'alert-success');
+        redirect_to_home_page('modules/admin/auth.php');
+    }
+}
+
+$auth_methods = get_auth_active_methods();
+foreach ($auth_methods as $key => $value) {
+    // remove current auth method
+    if ($auth == $value or $value == 1) { // cannot change to eclass native method
+        unset($auth_methods[$key]);
+    }
+}
+foreach ($auth_methods as $value) {
+    $data['auth_methods_active'][$value] = $auth_ids[$value];
+}
+
+$toolName = $langAuthChangeUser;
+$navigation[] = array('url' => 'index.php', 'name' => $langAdmin);
+$navigation[] = array('url' => 'auth.php', 'name' => $langUserAuthentication);
+
+$data['action_bar'] = action_bar(array(
+                array('title' => $langBack,
+                    'url' => "auth.php",
+                    'icon' => 'fa-reply',
+                    'level' => 'primary')
+                ));
+
+view ('admin.users.auth.auth_change', $data);
